@@ -1,10 +1,33 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Seo, { SITE_URL } from '../components/Seo.jsx'
 import LectureModal from '../components/LectureModal.jsx'
 import { lectures } from '../data/lectures.js'
 
+function modalImageSrcs(lecture) {
+  if (lecture.modalImages !== undefined) return lecture.modalImages.map((img) => img.src)
+  return lecture.image ? [lecture.image] : []
+}
+
 export default function Lectures() {
   const [active, setActive] = useState(null)
+
+  useEffect(() => {
+    // Preload every lecture's modal image(s) in the background so the popup
+    // never shows a blank/loading state when clicked.
+    const preload = () => {
+      lectures.forEach((lecture) => {
+        modalImageSrcs(lecture).forEach((src) => {
+          const img = new Image()
+          img.src = src
+        })
+      })
+    }
+    const idle = window.requestIdleCallback ? window.requestIdleCallback(preload) : setTimeout(preload, 0)
+    return () => {
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle)
+      else clearTimeout(idle)
+    }
+  }, [])
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -19,6 +42,16 @@ export default function Lectures() {
         description: l.description,
       },
     })),
+  }
+
+  function openLecture(lecture) {
+    // Belt-and-suspenders: force-preload this lecture's images right away too,
+    // in case the idle-callback background pass hasn't gotten to it yet.
+    modalImageSrcs(lecture).forEach((src) => {
+      const img = new Image()
+      img.src = src
+    })
+    setActive(lecture)
   }
 
   return (
@@ -47,7 +80,9 @@ export default function Lectures() {
             <button
               type="button"
               className="lecture-card__button"
-              onClick={() => setActive(lecture)}
+              onClick={() => openLecture(lecture)}
+              onMouseEnter={() => modalImageSrcs(lecture).forEach((src) => { const img = new Image(); img.src = src })}
+              onFocus={() => modalImageSrcs(lecture).forEach((src) => { const img = new Image(); img.src = src })}
               aria-haspopup="dialog"
             >
               <img src={lecture.image} alt={lecture.title} loading="lazy" />
