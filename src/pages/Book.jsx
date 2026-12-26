@@ -33,7 +33,7 @@ export default function Book() {
         jsonLd={jsonLd}
       />
 
-      <h2 className="page-title">הספר</h2>
+      <h1 className="page-title">הספר</h1>
 
       <section className="book-page">
         <div className="book-page__covers">

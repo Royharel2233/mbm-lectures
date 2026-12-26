@@ -29,7 +29,7 @@ export default function Contact() {
         path="/contact"
       />
 
-      <h2 className="page-title">צור קשר</h2>
+      <h1 className="page-title">צור קשר</h1>
       <p className="contact-lead">צור איתי קשר</p>
 
       <form className="contact-form" onSubmit={handleSubmit}>

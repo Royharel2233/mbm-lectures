@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import Seo, { SITE_URL } from '../components/Seo.jsx'
 import LectureModal from '../components/LectureModal.jsx'
 import { lectures } from '../data/lectures.js'
@@ -31,15 +32,16 @@ export default function Lectures() {
     itemListElement: lectures.map((l, i) => ({
       '@type': 'ListItem',
       position: i + 1,
-      item: {
-        '@type': 'Event',
-        name: l.title,
-        description: l.description,
-      },
+      name: l.title,
+      url: `${SITE_URL}/lectures/${l.slug}`,
     })),
   }
 
-  function openLecture(lecture) {
+  // A plain click opens the popup; the link itself leads to the lecture's own page
+  // (used by search engines and by "open in new tab").
+  function openLecture(event, lecture) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return
+    event.preventDefault()
     // In case the idle-time preload has not reached this lecture yet.
     preloadImages(lecture)
     setActive(lecture)
@@ -56,7 +58,7 @@ export default function Lectures() {
         jsonLd={jsonLd}
       />
 
-      <h2 className="page-title">הרצאות, סיורים ומוצגים</h2>
+      <h1 className="page-title">הרצאות, סיורים ומוצגים</h1>
 
       <p className="lectures-intro">
         המוזיאון המקראי הנייד מציע מבחר גדול של הרצאות מרתקות, מלוות במוצגים
@@ -68,10 +70,10 @@ export default function Lectures() {
       <ul className="lecture-grid">
         {lectures.map((lecture) => (
           <li key={lecture.slug} className="lecture-card">
-            <button
-              type="button"
+            <Link
+              to={`/lectures/${lecture.slug}`}
               className="lecture-card__button"
-              onClick={() => openLecture(lecture)}
+              onClick={(event) => openLecture(event, lecture)}
               onMouseEnter={() => preloadImages(lecture)}
               onFocus={() => preloadImages(lecture)}
               aria-haspopup="dialog"
@@ -88,12 +90,19 @@ export default function Lectures() {
                 ))}
               </span>
               <span className="lecture-card__title">{lecture.title}</span>
-            </button>
+            </Link>
           </li>
         ))}
       </ul>
 
       <section className="lectures-notes">
+        <p className="lectures-notes__lead">
+          ניתן להגיע למשרדי חברות - להצעת מחיר לקבוצות וארגונים{' '}
+          <Link to="/organizations" className="link-strong">
+            פנו אלינו
+          </Link>
+          .
+        </p>
         <ul>
           <li>
             כל הרצאה מלווה במצגת שתכלול מוצגים עתיקים רלוונטיים. חלק מהמוצגים

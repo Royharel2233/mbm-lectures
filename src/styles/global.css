@@ -101,7 +101,7 @@ img {
   list-style: none;
   display: flex;
   justify-content: center;
-  gap: 28px;
+  gap: 4px 20px;
   margin: 0;
   padding: 12px 0 0;
   border-top: 2px solid var(--ink);
@@ -619,4 +619,21 @@ img {
 
 .site-footer a:hover {
   color: var(--maroon);
+}
+
+/* Single lecture and organisations pages */
+.lecture-page,
+.org-page {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.lecture-page {
+  text-align: center;
+}
+
+.org-page__lead,
+.lectures-notes__lead {
+  font-weight: 700;
+  font-size: 1.2rem;
 }

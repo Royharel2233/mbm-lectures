@@ -23,7 +23,7 @@ export default function WhoAmI() {
         jsonLd={jsonLd}
       />
 
-      <h2 className="page-title">מי אני?</h2>
+      <h1 className="page-title">מי אני?</h1>
 
       <section className="whoami">
         <img className="whoami__portrait" src={portrait} alt="יהודה הראל, מייסד המוזיאון המקראי הנייד" loading="eager" />

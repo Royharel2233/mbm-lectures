@@ -1,15 +1,19 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import logo from '../assets/images/logo.png'
 
 const links = [
   { to: '/', label: 'דף הבית' },
   { to: '/lectures', label: 'הרצאות, סיורים ומוצגים' },
+  { to: '/organizations', label: 'לחברות וארגונים' },
   { to: '/book', label: 'הספר' },
   { to: '/whoami', label: 'מי אני?' },
   { to: '/contact', label: 'צור קשר' },
 ]
 
 export default function Header() {
+  // Only the home page's main heading is the site name; other pages have their own.
+  const Title = useLocation().pathname === '/' ? 'h1' : 'p'
+
   return (
     <header className="site-header">
       <div className="site-header__social">
@@ -25,7 +29,7 @@ export default function Header() {
         <img src={logo} alt="MBM – Mobile Biblical Museum" width={160} height={74} />
       </NavLink>
 
-      <h1 className="site-header__title">המוזיאון המקראי הנייד</h1>
+      <Title className="site-header__title">המוזיאון המקראי הנייד</Title>
       <p className="site-header__tagline">כל החוויה של מוזיאון, בכל מקום שתבחר.</p>
 
       <nav className="site-header__nav" aria-label="ניווט ראשי">
