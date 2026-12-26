@@ -3,9 +3,11 @@ import Seo, { SITE_URL } from '../components/Seo.jsx'
 import LectureModal from '../components/LectureModal.jsx'
 import { lectures } from '../data/lectures.js'
 
-function modalImageSrcs(lecture) {
-  if (lecture.modalImages !== undefined) return lecture.modalImages.map((img) => img.src)
-  return lecture.image ? [lecture.image] : []
+function preloadImages(lecture) {
+  lecture.modalImages.forEach(({ src }) => {
+    const img = new Image()
+    img.src = src
+  })
 }
 
 export default function Lectures() {
@@ -14,14 +16,7 @@ export default function Lectures() {
   useEffect(() => {
     // Preload every lecture's modal image(s) in the background so the popup
     // never shows a blank/loading state when clicked.
-    const preload = () => {
-      lectures.forEach((lecture) => {
-        modalImageSrcs(lecture).forEach((src) => {
-          const img = new Image()
-          img.src = src
-        })
-      })
-    }
+    const preload = () => lectures.forEach(preloadImages)
     const idle = window.requestIdleCallback ? window.requestIdleCallback(preload) : setTimeout(preload, 0)
     return () => {
       if (window.cancelIdleCallback) window.cancelIdleCallback(idle)
@@ -45,12 +40,8 @@ export default function Lectures() {
   }
 
   function openLecture(lecture) {
-    // Belt-and-suspenders: force-preload this lecture's images right away too,
-    // in case the idle-callback background pass hasn't gotten to it yet.
-    modalImageSrcs(lecture).forEach((src) => {
-      const img = new Image()
-      img.src = src
-    })
+    // In case the idle-time preload has not reached this lecture yet.
+    preloadImages(lecture)
     setActive(lecture)
   }
 
@@ -68,10 +59,10 @@ export default function Lectures() {
       <h2 className="page-title">הרצאות, סיורים ומוצגים</h2>
 
       <p className="lectures-intro">
-        המוזיאון המקראי הנייד מעמיד לרשותכם מבחר של 30 הרצאות מרתקות, מלוות
-        במוצגים ארכאולוגים אותנטיים בני אלפי שנים, מאוסף פרטי שטרם הוצג במלואו,
+        המוזיאון המקראי הנייד מציע מבחר גדול של הרצאות מרתקות, מלוות במוצגים
+        ארכאולוגיים אותנטיים בני אלפי שנים, מאוסף פרטי שטרם הוצג במלואו,
         הממחישים ומנגישים את סיפורי המקרא בגובה העיניים ובשפה מובנת לכל. חוויה
-        מעשירה ומרחיבת אופקים - מובטחת.
+        מעשירה ומרחיבת אופקים אצלכם בבית או בכל מקום שתבחרו.
       </p>
 
       <ul className="lecture-grid">
@@ -81,16 +72,45 @@ export default function Lectures() {
               type="button"
               className="lecture-card__button"
               onClick={() => openLecture(lecture)}
-              onMouseEnter={() => modalImageSrcs(lecture).forEach((src) => { const img = new Image(); img.src = src })}
-              onFocus={() => modalImageSrcs(lecture).forEach((src) => { const img = new Image(); img.src = src })}
+              onMouseEnter={() => preloadImages(lecture)}
+              onFocus={() => preloadImages(lecture)}
               aria-haspopup="dialog"
             >
-              <img src={lecture.image} alt={lecture.title} loading="lazy" />
-              <span>{lecture.title}</span>
+              <span className="lecture-card__media">
+                {lecture.card.map((img, i) => (
+                  <img
+                    key={i}
+                    className={img.cut ? 'is-cut' : undefined}
+                    src={img.src}
+                    alt={i === 0 ? lecture.title : ''}
+                    loading="lazy"
+                  />
+                ))}
+              </span>
+              <span className="lecture-card__title">{lecture.title}</span>
             </button>
           </li>
         ))}
       </ul>
+
+      <section className="lectures-notes">
+        <ul>
+          <li>
+            כל הרצאה מלווה במצגת שתכלול מוצגים עתיקים רלוונטיים. חלק מהמוצגים
+            יוצגו בשולחן תצוגה שיאפשר התרשמות בלתי אמצעית מהפריטים העתיקים.
+          </li>
+          <li>אורך כל הרצאה כשעה וחצי. ניתן לקצר ולהאריך בהתאם לצורך.</li>
+          <li>התמונות באתר הן מאוסף המוזיאון המקראי הנייד אלא אם צוין אחרת.</li>
+        </ul>
+        <p>
+          מרצה: יהודה הראל – חוקר מקרא עצמאי, מורה דרך מוסמך בארץ ובחו&quot;ל,
+          מייסד המוזיאון המקראי הנייד ומחבר הספר &quot;מדריך ההישרדות של עם
+          ישראל&quot;.
+        </p>
+        <p>
+          טלפון: <a href="tel:0558807139">055-8807139</a>
+        </p>
+      </section>
 
       {active && <LectureModal lecture={active} onClose={() => setActive(null)} />}
     </>

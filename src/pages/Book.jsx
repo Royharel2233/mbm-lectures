@@ -1,7 +1,7 @@
 import Seo, { SITE_URL } from '../components/Seo.jsx'
 import BookPurchase from '../components/BookPurchase.jsx'
-import bookFront from '../assets/images/book-front.png'
-import bookBack from '../assets/images/book-back.png'
+import bookFront from '../assets/images/book-front.jpg'
+import bookBack from '../assets/images/book-back.jpg'
 
 // Prices / a checkout (Stripe, PayPal, etc.) can replace the mailto link below when ready.
 export default function Book() {

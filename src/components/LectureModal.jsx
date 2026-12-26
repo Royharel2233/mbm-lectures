@@ -18,15 +18,7 @@ export default function LectureModal({ lecture, onClose }) {
 
   if (!lecture) return null
 
-  // modalImages, when present, is the authoritative set of images/captions for
-  // the popup (can be empty for text-only lectures). Otherwise fall back to
-  // the single grid thumbnail + its caption.
-  const images =
-    lecture.modalImages !== undefined
-      ? lecture.modalImages
-      : lecture.image
-        ? [{ src: lecture.image, caption: lecture.imageCaption }]
-        : []
+  const images = lecture.modalImages
 
   return (
     <div className="modal-overlay" onClick={onClose}>
