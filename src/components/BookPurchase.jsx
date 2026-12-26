@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 const PAYPAL_BUSINESS_EMAIL = 'royharel22@gmail.com'
-const BIT_PHONE = '058-880-7139'
+const BIT_PHONE = '055-880-7139'
 const BOOK_PRICE_ILS = '84.00'
 const BOOK_NAME = 'מדריך ההישרדות של עם ישראל'
 
